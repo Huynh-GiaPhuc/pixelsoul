@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bge3lgpeyjigo"]
 
-[ext_resource type="Script" uid="uid://cyjohrjsa0aum" path="res://scipt/enermy.gd" id="1_6he0l"]
+[ext_resource type="Script" uid="uid://d12p7uenjqs8m" path="res://scipt/enemy/Enemy_Blueprint.gd" id="1_6he0l"]
 [ext_resource type="Texture2D" uid="uid://6uq3wxwy4r8w" path="res://icon.svg" id="2_1eht5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y6lix"]
