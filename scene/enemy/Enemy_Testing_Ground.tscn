@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://c0cxj0uyohx22"]
+
+[ext_resource type="PackedScene" uid="uid://d1gw8iu14l1l3" path="res://scene/character_body_2d.tscn" id="1_o8lqk"]
+[ext_resource type="PackedScene" uid="uid://cif5wdfr6o7kk" path="res://scene/enermy.tscn" id="2_226k8"]
+
+[node name="EnemyTestingGround" type="Node2D" unique_id=1100281815]
+
+[node name="CharacterBody2D" parent="." unique_id=22974061 instance=ExtResource("1_o8lqk")]
+position = Vector2(500, 700)
+scale = Vector2(0.3, 0.3)
+
+[node name="enermy" parent="." unique_id=1426476247 instance=ExtResource("2_226k8")]
+position = Vector2(500, 300)
