@@ -1,9 +1,16 @@
 class_name Executable
 extends RefCounted
 
+#region Signals
+
 signal execute_started(execute_name: String)
 signal execute_finished(execute_name: String)
 signal execute_interrupted(execute_name: String)
+
+signal animation_requested(animation_name: StringName)
+signal animation_progress_changed(progress: float)
+
+#endregion
 
 enum State {
 	IDLE,
@@ -19,7 +26,10 @@ var state := State.IDLE
 func _init(p_name: String = "Executable") -> void:
 	execute_name = p_name
 
+#PUBLIC section , chi doi khi tao mot loai executable moi
+#region public
 
+#progress handling
 func start() -> void:
 	if state != State.IDLE:
 		return
@@ -28,8 +38,11 @@ func start() -> void:
 	execute_started.emit(execute_name)
 
 
-func update(_delta: float) -> void:
-	pass
+func update(delta: float) -> void:
+	if state != State.RUNNING:
+		return
+	
+	_update(delta)
 
 
 func finish() -> void:
@@ -49,10 +62,24 @@ func interrupt() -> void:
 	_on_interrupted()
 	execute_interrupted.emit(execute_name)
 
+#animation handling
+func request_animation(animation_name: StringName) -> void:
+	animation_requested.emit(animation_name)
 
+
+func update_animation_progress(progress: float) -> void:
+	animation_progress_changed.emit(progress)
+
+#endregion
+
+#PRIVATE section ,code here when inherit
+#region private
 func _on_finished() -> void:
 	pass
 
-
 func _on_interrupted() -> void:
 	pass
+
+func _update(_delta: float) -> void:
+	pass
+#endregion
