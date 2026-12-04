@@ -1,9 +1,17 @@
-[gd_scene load_steps=3 format=3 uid="uid://bbsfcpkxulley"]
+[gd_scene format=3 uid="uid://bbsfcpkxulley"]
 
-[ext_resource type="Script" uid="uid://dcbljwryv2bai" path="res://scipt/swordpivot.gd" id="1_1nsjm"]
+[ext_resource type="Script" uid="uid://dcbljwryv2bai" path="res://scripts/swordpivot.gd" id="1_1nsjm"]
 [ext_resource type="PackedScene" uid="uid://dgdyi5retmoqj" path="res://scene/sword2.tscn" id="2_f8nk2"]
+[ext_resource type="PackedScene" uid="uid://c8e05houdxew8" path="res://scene/sword.tscn" id="3_oqm7m"]
 
-[node name="swordpivot" type="Node2D"]
+[node name="swordpivot" type="Node2D" unique_id=1193378362 node_paths=PackedStringArray("sword_1", "sword_2")]
 script = ExtResource("1_1nsjm")
+distance = 40.0
+sword_1 = NodePath("sword")
+sword_2 = NodePath("sword2")
 
-[node name="sword2" parent="." instance=ExtResource("2_f8nk2")]
+[node name="sword" parent="." unique_id=1541871569 instance=ExtResource("3_oqm7m")]
+position = Vector2(0, -61)
+
+[node name="sword2" parent="." unique_id=1560180892 instance=ExtResource("2_f8nk2")]
+position = Vector2(0, -61)
