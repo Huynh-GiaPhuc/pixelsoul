@@ -17,10 +17,18 @@ func add_executable(executable: Executable) -> void:
 	executables.append(executable)
 
 
+func start() -> void:
+	if state != State.IDLE:
+		return
+
+	super.start()
+	if executables.is_empty():
+		finish()
+
+
 # Start the sequence
 func _start() -> void:
 	if executables.is_empty():
-		finish()
 		return
 	
 	current_index = 0
@@ -29,6 +37,9 @@ func _start() -> void:
 
 # Update current executable
 func update(delta: float) -> void:
+	if state != State.RUNNING:
+		return
+
 	var current = executables[current_index]
 	
 	current.update(delta)

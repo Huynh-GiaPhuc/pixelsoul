@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://d1gw8iu14l1l3"]
+
+[ext_resource type="Script" uid="uid://b8gjttrf8m6ih" path="res://scripts/player.gd" id="1_qug0s"]
+[ext_resource type="Texture2D" uid="uid://bk1xn1j4exdo7" path="res://asset/Siesta2TopDown45.png" id="2_gd05a"]
+[ext_resource type="PackedScene" uid="uid://bbsfcpkxulley" path="res://scene/swordpivot.tscn" id="3_86iwx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_86iwx"]
+size = Vector2(130, 130)
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=921682835 groups=["player"]]
+collision_layer = 2
+script = ExtResource("1_qug0s")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1762905978]
+z_index = 1
+scale = Vector2(0.13, 0.13)
+texture = ExtResource("2_gd05a")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1706881245]
+shape = SubResource("RectangleShape2D_86iwx")
+
+[node name="Timer" type="Timer" parent="." unique_id=1867090129]
+wait_time = 0.5
+one_shot = true
+
+[node name="swordpivot" parent="." unique_id=309914361 instance=ExtResource("3_86iwx")]
+scale = Vector2(3, 3)

@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/slime.gd" id="1_slime"]
+[ext_resource type="SpriteFrames" path="res://asset/enemies/slime_frames.tres" id="2_slime_frames"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_slime"]
+radius = 19.0
+
+[node name="Slime" type="CharacterBody2D" groups=["enemy", "slimes"]]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("1_slime")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+texture_filter = 1
+sprite_frames = ExtResource("2_slime_frames")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_slime")
