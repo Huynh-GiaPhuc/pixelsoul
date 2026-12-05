@@ -14,8 +14,9 @@ func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	
 	var exe:Follow_exe = Follow_exe.new(player,self,500,"Follow1",-1.0,200,true)
+	var pack:PackedScene = load("uid://bnyh3siqnw50x")
 	var exe2:Attack_exe = Attack_exe.new(
-	load("res://scene/shapez/Circle_parts_hitbox.tscn"),
+	pack,
 	self,player,2.0,10)
 	var exe3:Wait_exe = Wait_exe.new("Wait",3.0)
 	
