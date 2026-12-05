@@ -29,8 +29,8 @@ func _physics_process(delta: float) -> void:
 	if is_dashing:
 	# Lock velocity in the dash direction
 		move_velocity = dash_direction * dash_speed
-	elif dash_timer.timeout :
-		pass
+	#elif dash_timer.timeout :
+	#	pass
 	if move_velocity != Vector2.ZERO:
 		move_and_collide(move_velocity * delta)
 
@@ -39,5 +39,6 @@ func start_dash(dir: Vector2) -> void:
 	dash_direction = dir.normalized()
 	dash_timer.start()
 
-func _on_dash_timer_timeout() -> void:
+
+func _on_timer_timeout() -> void:
 	is_dashing = false

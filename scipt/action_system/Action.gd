@@ -1,2 +1,68 @@
 class_name Action
-extends RefCounted
+extends Executable
+
+var executables: Array[Executable] = []
+var current_index: int = 0
+
+
+#utility
+var is_Interuptable: bool = true
+
+func _init(p_name: String = "Action") -> void:
+	super(p_name)
+
+
+# Add executable to the sequence
+func add_executable(executable: Executable) -> void:
+	executables.append(executable)
+
+
+# Start the sequence
+func _start() -> void:
+	if executables.is_empty():
+		finish()
+		return
+	
+	current_index = 0
+	executables[current_index].start()
+
+
+# Update current executable
+func _update(delta: float) -> void:
+	var current = executables[current_index]
+
+	current.update(delta)
+
+	if current.state == State.FINISHED:
+		current_index += 1
+
+		if current_index >= executables.size():
+			finish()
+		else:
+			executables[current_index].start()
+
+	elif current.state == State.INTERRUPTED:
+		interrupt()
+
+
+# Interrupt the entire sequence
+func _on_interrupted() -> void:
+	if not is_Interuptable:
+		return
+	
+	if current_index < executables.size():
+		executables[current_index].interrupt()
+
+
+# Forward animation requests
+func _ready_connections() -> void:
+	for executable in executables:
+		executable.animation_requested.connect(
+			func(animation_name):
+				request_animation(animation_name)
+		)
+
+		executable.animation_progress_changed.connect(
+			func(progress):
+				update_animation_progress(progress)
+		)

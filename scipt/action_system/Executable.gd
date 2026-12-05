@@ -19,8 +19,13 @@ enum State {
 	INTERRUPTED
 }
 
+#region Variables
+
 var execute_name: String
 var state := State.IDLE
+
+
+#endregion
 
 
 func _init(p_name: String = "Executable") -> void:
@@ -33,7 +38,9 @@ func _init(p_name: String = "Executable") -> void:
 func start() -> void:
 	if state != State.IDLE:
 		return
-
+	
+	_start()
+	
 	state = State.RUNNING
 	execute_started.emit(execute_name)
 
@@ -81,5 +88,8 @@ func _on_interrupted() -> void:
 	pass
 
 func _update(_delta: float) -> void:
+	pass
+
+func _start() -> void:
 	pass
 #endregion

@@ -1,0 +1,2 @@
+class_name Wait_exe
+extends TimedExecutable

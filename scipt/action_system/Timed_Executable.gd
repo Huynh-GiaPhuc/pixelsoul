@@ -1,16 +1,30 @@
 class_name TimedExecutable
 extends Executable
 
-var duration: float = 1.0
+const NOT_TIMED: float = -1.0
+
+var duration: float = NOT_TIMED
 var elapsed: float = 0.0
-var speed_multiplier: float = 1.0
+var clockspeed_multiplier: float = 1.0
+
+var is_TimeBased: bool:
+	get:
+		return duration > 0.0
 
 var progress: float:
 	get:
-		return clampf(elapsed / duration, 0.0, 1.0)
+		if is_TimeBased:
+			return clampf(elapsed / duration, 0.0, 1.0)
+		elif state != State.FINISHED:
+			return 0
+		else:
+			return 1
 
 
-func _init(p_name: String = "TimedExecutable", p_duration: float = 1.0) -> void:
+func _init(
+p_name: String = "TimedExecutable", 
+p_duration: float = NOT_TIMED
+) -> void:
 	super(p_name)
 	duration = p_duration
 
@@ -19,9 +33,9 @@ func update(delta: float) -> void:
 	if state != State.RUNNING:
 		return
 
-	elapsed += delta * speed_multiplier
+	elapsed += delta * clockspeed_multiplier
 	
-	_update(delta * speed_multiplier)
+	_update(delta * clockspeed_multiplier)
 	
-	if elapsed >= duration:
+	if is_TimeBased and elapsed >= duration:
 		finish()

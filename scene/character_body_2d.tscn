@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://d1gw8iu14l1l3"]
+[gd_scene format=3 uid="uid://d1gw8iu14l1l3"]
 
 [ext_resource type="Script" uid="uid://b8y6jy5gvw6vg" path="res://scipt/character_body_2d.gd" id="1_qug0s"]
 [ext_resource type="Texture2D" uid="uid://6uq3wxwy4r8w" path="res://icon.svg" id="2_gd05a"]
@@ -7,20 +7,22 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_86iwx"]
 size = Vector2(130, 130)
 
-[node name="CharacterBody2D" type="CharacterBody2D"]
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1158773352]
 script = ExtResource("1_qug0s")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=935150033]
 z_index = 1
 texture = ExtResource("2_gd05a")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=717223918]
 shape = SubResource("RectangleShape2D_86iwx")
 
-[node name="Timer" type="Timer" parent="."]
-wait_time = 0.5
+[node name="Timer" type="Timer" parent="." unique_id=1013073319]
+wait_time = 0.1
 one_shot = true
 
-[node name="swordpivot" parent="." instance=ExtResource("3_86iwx")]
+[node name="swordpivot" parent="." unique_id=430223005 instance=ExtResource("3_86iwx")]
 position = Vector2(0, -120)
 scale = Vector2(3, 3)
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
