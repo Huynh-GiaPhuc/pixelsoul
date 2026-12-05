@@ -1,0 +1,72 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://v7h8smj3mowj"]
+
+[ext_resource type="Texture2D" uid="uid://y0p83hnbfd0b" path="res://asset/environment/spell_fx_sheet.png" id="1_fx"]
+
+[sub_resource type="AtlasTexture" id="fire_0"]
+atlas = ExtResource("1_fx")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="fire_1"]
+atlas = ExtResource("1_fx")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="fire_2"]
+atlas = ExtResource("1_fx")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="fire_3"]
+atlas = ExtResource("1_fx")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="lightning_0"]
+atlas = ExtResource("1_fx")
+region = Rect2(0, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="lightning_1"]
+atlas = ExtResource("1_fx")
+region = Rect2(96, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="lightning_2"]
+atlas = ExtResource("1_fx")
+region = Rect2(192, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="lightning_3"]
+atlas = ExtResource("1_fx")
+region = Rect2(288, 96, 96, 96)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fire_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_3")
+}],
+"loop": false,
+"name": &"fire",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("lightning_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("lightning_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("lightning_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("lightning_3")
+}],
+"loop": false,
+"name": &"lightning",
+"speed": 14.0
+}]

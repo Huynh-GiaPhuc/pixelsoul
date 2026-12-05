@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://djxli6dqa0bba"]
+[gd_scene load_steps=4 format=3 uid="uid://djxli6dqa0bba"]
 
-[ext_resource type="PackedScene" uid="uid://d1gw8iu14l1l3" path="res://scene/character_body_2d.tscn" id="1_siadl"]
-[ext_resource type="PackedScene" uid="uid://cif5wdfr6o7kk" path="res://scene/enermy.tscn" id="2_4ulk4"]
+[ext_resource type="PackedScene" uid="uid://d1gw8iu14l1l3" path="res://scene/player.tscn" id="1_siadl"]
+[ext_resource type="Script" path="res://scripts/room_manager.gd" id="2_room_manager"]
 
 [node name="mainscene" type="Node2D"]
 
@@ -9,5 +9,5 @@
 position = Vector2(500, 700)
 scale = Vector2(0.3, 0.3)
 
-[node name="enermy" parent="." instance=ExtResource("2_4ulk4")]
-position = Vector2(500, 300)
+[node name="RoomManager" type="Node2D" parent="."]
+script = ExtResource("2_room_manager")
