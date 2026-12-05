@@ -1,11 +1,16 @@
 [gd_scene format=3 uid="uid://c0cxj0uyohx22"]
 
+[ext_resource type="PackedScene" path="res://scene/wolf_pack.tscn" id="1_vbvkk"]
 [ext_resource type="PackedScene" uid="uid://bge3lgpeyjigo" path="res://scene/enemy/Enemy_Blueprint.tscn" id="2_o8lqk"]
 [ext_resource type="PackedScene" uid="uid://bnyh3siqnw50x" path="res://scene/shapez/Circle_parts_hitbox.tscn" id="3_226k8"]
 [ext_resource type="PackedScene" uid="uid://brthmbkqcmm6k" path="res://scene/player.tscn" id="3_evaqy"]
 [ext_resource type="PackedScene" uid="uid://cif5wdfr6o7kk" path="res://scene/orc.tscn" id="4_m6vlx"]
+[ext_resource type="PackedScene" path="res://scene/slime.tscn" id="5_m6vlx"]
+[ext_resource type="PackedScene" path="res://scene/soldier.tscn" id="6_qdvf3"]
 
 [node name="EnemyTestingGround" type="Node2D" unique_id=1100281815]
+
+[node name="WolfPack" parent="." unique_id=1713913272 instance=ExtResource("1_vbvkk")]
 
 [node name="EnemyBlueprint" parent="." unique_id=250467403 instance=ExtResource("2_o8lqk")]
 position = Vector2(505, 318)
@@ -17,6 +22,22 @@ angle_degrees = 210.0
 
 [node name="CharacterBody2D2" parent="." unique_id=921682835 instance=ExtResource("3_evaqy")]
 position = Vector2(157, 640)
+scale = Vector2(0.25, 0.25)
 
 [node name="Orc" parent="." unique_id=112470783 instance=ExtResource("4_m6vlx")]
 position = Vector2(404, 155)
+
+[node name="Slime" parent="." unique_id=767286803 instance=ExtResource("5_m6vlx")]
+position = Vector2(128, 112)
+
+[node name="Soldier" parent="." unique_id=389182524 instance=ExtResource("6_qdvf3")]
+position = Vector2(301, 324)
+
+[node name="Slime2" parent="." unique_id=2114453861 instance=ExtResource("5_m6vlx")]
+position = Vector2(823, 246)
+
+[node name="Slime3" parent="." unique_id=1456576580 instance=ExtResource("5_m6vlx")]
+position = Vector2(760, 120)
+
+[node name="Slime4" parent="." unique_id=1910781493 instance=ExtResource("5_m6vlx")]
+position = Vector2(191, 126)
