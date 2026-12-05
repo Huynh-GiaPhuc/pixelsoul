@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://d1gw8iu14l1l3"]
+[gd_scene format=3 uid="uid://brthmbkqcmm6k"]
 
 [ext_resource type="Script" uid="uid://b8gjttrf8m6ih" path="res://scripts/player.gd" id="1_qug0s"]
 [ext_resource type="Texture2D" uid="uid://bk1xn1j4exdo7" path="res://asset/Siesta2TopDown45.png" id="2_gd05a"]

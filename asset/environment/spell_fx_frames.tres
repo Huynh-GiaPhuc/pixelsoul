@@ -49,7 +49,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("fire_3")
 }],
-"loop": false,
+"loop": 0,
 "name": &"fire",
 "speed": 14.0
 }, {
@@ -66,7 +66,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("lightning_3")
 }],
-"loop": false,
+"loop": 0,
 "name": &"lightning",
 "speed": 14.0
 }]

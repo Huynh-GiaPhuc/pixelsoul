@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=6 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cmbr30uu11r82"]
 
-[ext_resource type="Texture2D" path="res://asset/environment/tree_fire_sheet.png" id="1_fire"]
+[ext_resource type="Texture2D" uid="uid://dg63guy7ck86b" path="res://asset/environment/tree_fire_sheet.png" id="1_fire"]
 
 [sub_resource type="AtlasTexture" id="fire_0"]
 atlas = ExtResource("1_fire")
@@ -20,8 +20,20 @@ region = Rect2(192, 0, 64, 64)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("fire_0")}, {"duration": 1.0, "texture": SubResource("fire_1")}, {"duration": 1.0, "texture": SubResource("fire_2")}, {"duration": 1.0, "texture": SubResource("fire_3")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fire_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_3")
+}],
+"loop": 1,
 "name": &"burn",
 "speed": 12.0
 }]
