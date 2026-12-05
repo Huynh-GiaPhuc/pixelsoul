@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bnyh3siqnw50x"]
+
+[ext_resource type="Script" uid="uid://dlt2oe8kiqg1r" path="res://scipt/shapez/circle_part_hitbox.gd" id="1_f8ngu"]
+
+[node name="Circle_slice_hitbox" type="Area2D" unique_id=1025201060]
+script = ExtResource("1_f8ngu")
+color = Color(0, 0.6021105, 0.68170714, 1)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=916761913]

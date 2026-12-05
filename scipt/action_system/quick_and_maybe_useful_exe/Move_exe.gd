@@ -12,7 +12,7 @@ func _init(
 	p_target_position: Vector2 ,
 	p_body: CharacterBody2D = null,
 	p_speed: float = 300.0,
-	p_name: String = "TimedExecutable", 
+	p_name: String = "Move", 
 	p_duration: float = NOT_TIMED
 ) -> void:
 	target_position = p_target_position

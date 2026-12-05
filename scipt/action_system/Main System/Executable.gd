@@ -58,8 +58,11 @@ func finish() -> void:
 
 	state = State.FINISHED
 	_on_finished()
+	
+	#DEBUG_TEMP
+	print("Execution " + execute_name + " finished")
+	
 	execute_finished.emit(execute_name)
-
 
 func interrupt() -> void:
 	if state != State.RUNNING:
@@ -67,6 +70,9 @@ func interrupt() -> void:
 
 	state = State.INTERRUPTED
 	_on_interrupted()
+	
+	#DEBUG_TEMP
+	print("Execution " + execute_name + " interupted")
 	execute_interrupted.emit(execute_name)
 
 #animation handling

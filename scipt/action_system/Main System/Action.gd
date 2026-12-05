@@ -1,5 +1,5 @@
 class_name Action
-extends Executable
+extends TimedExecutable
 
 var executables: Array[Executable] = []
 var current_index: int = 0
@@ -28,11 +28,11 @@ func _start() -> void:
 
 
 # Update current executable
-func _update(delta: float) -> void:
+func update(delta: float) -> void:
 	var current = executables[current_index]
-
+	
 	current.update(delta)
-
+	
 	if current.state == State.FINISHED:
 		current_index += 1
 
@@ -43,6 +43,17 @@ func _update(delta: float) -> void:
 
 	elif current.state == State.INTERRUPTED:
 		interrupt()
+	
+	#REPEAT TIMED EXE
+	if state != State.RUNNING:
+		return
+
+	elapsed += delta * clockspeed_multiplier
+	
+	_update(delta * clockspeed_multiplier)
+	
+	if is_TimeBased and elapsed >= duration:
+		finish()
 
 
 # Interrupt the entire sequence

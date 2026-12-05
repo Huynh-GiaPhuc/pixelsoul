@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://d1gw8iu14l1l3" path="res://scene/character_body_2d.tscn" id="1_o8lqk"]
 [ext_resource type="PackedScene" uid="uid://bge3lgpeyjigo" path="res://scene/enemy/Enemy_Blueprint.tscn" id="2_o8lqk"]
+[ext_resource type="PackedScene" uid="uid://bnyh3siqnw50x" path="res://scene/shapez/Circle_parts_hitbox.tscn" id="3_226k8"]
 
 [node name="EnemyTestingGround" type="Node2D" unique_id=1100281815]
 
@@ -12,3 +13,7 @@ scale = Vector2(0.3, 0.3)
 [node name="EnemyBlueprint" parent="." unique_id=250467403 instance=ExtResource("2_o8lqk")]
 position = Vector2(505, 318)
 scale = Vector2(0.3, 0.3)
+
+[node name="Node2D" parent="." unique_id=1025201060 instance=ExtResource("3_226k8")]
+position = Vector2(268, 333)
+angle_degrees = 210.0
