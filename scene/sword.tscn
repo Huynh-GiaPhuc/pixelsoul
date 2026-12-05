@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c8e05houdxew8"]
 
-[ext_resource type="Script" uid="uid://d1wsx3fqerup2" path="res://scripts/sword.gd" id="1_bk6pr"]
+[ext_resource type="Script" uid="uid://bvxs0hfobdlgs" path="res://scripts/sword.gd" id="1_bk6pr"]
 [ext_resource type="Texture2D" uid="uid://cqkgh0xsk04jc" path="res://asset/LongSword.png" id="2_bk6pr"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bk6pr"]
@@ -8,8 +8,8 @@ size = Vector2(24, 57)
 
 [node name="sword" type="Area2D" unique_id=428074402]
 light_mask = 7
-collision_layer = 0
-collision_mask = 4
+collision_layer = 16
+collision_mask = 6
 script = ExtResource("1_bk6pr")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2105798099]

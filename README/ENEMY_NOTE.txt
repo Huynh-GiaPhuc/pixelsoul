@@ -1,0 +1,19 @@
+CLASS ENEMY PLANNING
+
+Enemy //Combat section//
+	Idle
+	Agro
+	
+	
+
+	  Action:
+			Charge_up
+			Taking_action
+			After_action
+			Cooldown [?]
+	  Global_Attack_Cooldown
+
+	  On_Hit()
+	  Take_Damage()
+
+	  On_Death()
