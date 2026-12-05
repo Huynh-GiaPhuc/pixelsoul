@@ -5,6 +5,7 @@ var body: CharacterBody2D
 var target: Node2D
 var speed: float 
 var tolerance: float = 2.0
+var finish_on_stop: bool = false
 
 
 func _init(
@@ -13,12 +14,14 @@ func _init(
 	p_speed: float = 300.0,
 	p_name: String = "Follow", 
 	p_duration: float = NOT_TIMED,
-	p_tolerance: float = 2.0
+	p_tolerance: float = 2.0,
+	p_finish_on_stop = false
 ) -> void:
 	target = p_target
 	body = p_body
 	speed = p_speed
 	tolerance = p_tolerance
+	finish_on_stop = p_finish_on_stop
 	super._init(p_name,p_duration)
 
 
@@ -31,12 +34,13 @@ func _update(delta: float) -> void:
 	
 	if distance.length() <= tolerance:
 		body.velocity = Vector2.ZERO
-		#finish()
+		if finish_on_stop :
+			finish()
 		return
 	
 	body.velocity = distance.normalized() * speed
 	body.move_and_slide()
 	
-	if body.get_slide_collision_count() > 0:
-		body.velocity = Vector2.ZERO
+	#if body.get_slide_collision_count() > 0:
+		#body.velocity = Vector2.ZERO
 		#interrupt()

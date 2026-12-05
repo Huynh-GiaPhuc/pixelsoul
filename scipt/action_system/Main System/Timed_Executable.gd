@@ -39,3 +39,10 @@ func update(delta: float) -> void:
 	
 	if is_TimeBased and elapsed >= duration:
 		finish()
+
+func reset() -> void:
+	if(state == State.RUNNING):
+		interrupt()
+	_on_reset()
+	state = State.IDLE
+	elapsed = 0.0

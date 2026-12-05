@@ -46,6 +46,7 @@ func start() -> void:
 
 
 func update(delta: float) -> void:
+	#IMPORTANT LINE,REMEMBER TO ADD
 	if state != State.RUNNING:
 		return
 	
@@ -75,6 +76,12 @@ func interrupt() -> void:
 	print("Execution " + execute_name + " interupted")
 	execute_interrupted.emit(execute_name)
 
+func reset() -> void:
+	if(state == State.RUNNING):
+		interrupt()
+	_on_reset()
+	state = State.IDLE
+
 #animation handling
 func request_animation(animation_name: StringName) -> void:
 	animation_requested.emit(animation_name)
@@ -93,9 +100,14 @@ func _on_finished() -> void:
 func _on_interrupted() -> void:
 	pass
 
+func _on_reset() -> void:
+	pass
+
 func _update(_delta: float) -> void:
 	pass
 
 func _start() -> void:
 	pass
+
+
 #endregion

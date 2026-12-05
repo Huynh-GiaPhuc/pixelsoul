@@ -18,10 +18,14 @@ func add_executable(executable: Executable) -> void:
 
 
 # Start the sequence
-func _start() -> void:
+func start() -> void:
+	super.start()
+	
 	if executables.is_empty():
 		finish()
 		return
+	
+	_start()
 	
 	current_index = 0
 	executables[current_index].start()
@@ -29,13 +33,16 @@ func _start() -> void:
 
 # Update current executable
 func update(delta: float) -> void:
+	if state != State.RUNNING:
+		return
+	
 	var current = executables[current_index]
 	
 	current.update(delta)
 	
 	if current.state == State.FINISHED:
 		current_index += 1
-
+		
 		if current_index >= executables.size():
 			finish()
 		else:
@@ -56,13 +63,15 @@ func update(delta: float) -> void:
 		finish()
 
 
-# Interrupt the entire sequence
-func _on_interrupted() -> void:
-	if not is_Interuptable:
+func interrupt() -> void:
+	if not is_Interuptable or state != State.RUNNING:
 		return
 	
 	if current_index < executables.size():
 		executables[current_index].interrupt()
+	
+	state = State.INTERRUPTED
+	_on_interrupted()
 
 
 # Forward animation requests
@@ -77,3 +86,14 @@ func _ready_connections() -> void:
 			func(progress):
 				update_animation_progress(progress)
 		)
+		
+func reset() -> void:
+	if(state == State.RUNNING):
+		interrupt()
+	
+	_on_reset()
+	
+	for executable in executables:
+		executable.reset()
+	
+	state = State.IDLE

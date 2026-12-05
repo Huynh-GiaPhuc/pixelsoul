@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bnyh3siqnw50x"]
 
-[ext_resource type="Script" uid="uid://dlt2oe8kiqg1r" path="res://scipt/shapez/circle_part_hitbox.gd" id="1_f8ngu"]
+[ext_resource type="Script" uid="uid://dlt2oe8kiqg1r" path="res://scipt/hitbox_system/shapez/circle_part_hitbox.gd" id="1_f8ngu"]
 
 [node name="Circle_slice_hitbox" type="Area2D" unique_id=1025201060]
 script = ExtResource("1_f8ngu")

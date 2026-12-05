@@ -1,5 +1,5 @@
 
-class_name AttackHitbox
+class_name Custom_Circle
 extends Area2D
 
 @export var radius: float = 64.0
