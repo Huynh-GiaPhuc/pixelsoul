@@ -1,11 +1,285 @@
 [gd_scene format=3 uid="uid://d1gw8iu14l1l3"]
 
 [ext_resource type="Script" uid="uid://b8gjttrf8m6ih" path="res://scripts/player.gd" id="1_qug0s"]
-[ext_resource type="Texture2D" uid="uid://bk1xn1j4exdo7" path="res://asset/Siesta2TopDown45.png" id="2_gd05a"]
+[ext_resource type="Texture2D" path="res://asset/siesta_locomotion.png" id="2_gd05a"]
 [ext_resource type="PackedScene" uid="uid://bbsfcpkxulley" path="res://scene/swordpivot.tscn" id="3_86iwx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_86iwx"]
 size = Vector2(130, 130)
+
+[sub_resource type="Animation" id="idle_n"]
+resource_name = "idle_n"
+length = 0.125
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="idle_ne"]
+resource_name = "idle_ne"
+length = 0.125
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [5]
+}
+
+[sub_resource type="Animation" id="idle_e"]
+resource_name = "idle_e"
+length = 0.125
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [10]
+}
+
+[sub_resource type="Animation" id="idle_se"]
+resource_name = "idle_se"
+length = 0.125
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [15]
+}
+
+[sub_resource type="Animation" id="idle_s"]
+resource_name = "idle_s"
+length = 0.125
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [20]
+}
+
+[sub_resource type="Animation" id="walk_n"]
+resource_name = "walk_n"
+length = 0.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.125, 0.25, 0.375),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [1, 2, 3, 4]
+}
+
+[sub_resource type="Animation" id="walk_ne"]
+resource_name = "walk_ne"
+length = 0.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.125, 0.25, 0.375),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [6, 7, 8, 9]
+}
+
+[sub_resource type="Animation" id="walk_e"]
+resource_name = "walk_e"
+length = 0.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.125, 0.25, 0.375),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [11, 12, 13, 14]
+}
+
+[sub_resource type="Animation" id="walk_se"]
+resource_name = "walk_se"
+length = 0.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.125, 0.25, 0.375),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [16, 17, 18, 19]
+}
+
+[sub_resource type="Animation" id="walk_s"]
+resource_name = "walk_s"
+length = 0.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.125, 0.25, 0.375),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [21, 22, 23, 24]
+}
+
+[sub_resource type="AnimationLibrary" id="siesta_clips"]
+_data = {
+&"idle_n": SubResource("idle_n"),
+&"idle_ne": SubResource("idle_ne"),
+&"idle_e": SubResource("idle_e"),
+&"idle_se": SubResource("idle_se"),
+&"idle_s": SubResource("idle_s"),
+&"walk_n": SubResource("walk_n"),
+&"walk_ne": SubResource("walk_ne"),
+&"walk_e": SubResource("walk_e"),
+&"walk_se": SubResource("walk_se"),
+&"walk_s": SubResource("walk_s")
+}
+
+[sub_resource type="AnimationNodeAnimation" id="idle_point_0"]
+animation = &"idle_n"
+
+[sub_resource type="AnimationNodeAnimation" id="idle_point_1"]
+animation = &"idle_ne"
+
+[sub_resource type="AnimationNodeAnimation" id="idle_point_2"]
+animation = &"idle_e"
+
+[sub_resource type="AnimationNodeAnimation" id="idle_point_3"]
+animation = &"idle_se"
+
+[sub_resource type="AnimationNodeAnimation" id="idle_point_4"]
+animation = &"idle_s"
+
+[sub_resource type="AnimationNodeAnimation" id="idle_point_5"]
+animation = &"idle_se"
+
+[sub_resource type="AnimationNodeAnimation" id="idle_point_6"]
+animation = &"idle_e"
+
+[sub_resource type="AnimationNodeAnimation" id="idle_point_7"]
+animation = &"idle_ne"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="idle_directions"]
+blend_point_0/node = SubResource("idle_point_0")
+blend_point_0/pos = Vector2(0, -1)
+blend_point_1/node = SubResource("idle_point_1")
+blend_point_1/pos = Vector2(0.707, -0.707)
+blend_point_2/node = SubResource("idle_point_2")
+blend_point_2/pos = Vector2(1, 0)
+blend_point_3/node = SubResource("idle_point_3")
+blend_point_3/pos = Vector2(0.707, 0.707)
+blend_point_4/node = SubResource("idle_point_4")
+blend_point_4/pos = Vector2(0, 1)
+blend_point_5/node = SubResource("idle_point_5")
+blend_point_5/pos = Vector2(-0.707, 0.707)
+blend_point_6/node = SubResource("idle_point_6")
+blend_point_6/pos = Vector2(-1, 0)
+blend_point_7/node = SubResource("idle_point_7")
+blend_point_7/pos = Vector2(-0.707, -0.707)
+blend_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="walk_point_0"]
+animation = &"walk_n"
+
+[sub_resource type="AnimationNodeBlendTree" id="walk_point_0_clip"]
+nodes/Clip/node = SubResource("walk_point_0")
+node_connections = [&"output", 0, &"Clip"]
+
+[sub_resource type="AnimationNodeAnimation" id="walk_point_1"]
+animation = &"walk_ne"
+
+[sub_resource type="AnimationNodeBlendTree" id="walk_point_1_clip"]
+nodes/Clip/node = SubResource("walk_point_1")
+node_connections = [&"output", 0, &"Clip"]
+
+[sub_resource type="AnimationNodeAnimation" id="walk_point_2"]
+animation = &"walk_e"
+
+[sub_resource type="AnimationNodeBlendTree" id="walk_point_2_clip"]
+nodes/Clip/node = SubResource("walk_point_2")
+node_connections = [&"output", 0, &"Clip"]
+
+[sub_resource type="AnimationNodeAnimation" id="walk_point_3"]
+animation = &"walk_se"
+
+[sub_resource type="AnimationNodeBlendTree" id="walk_point_3_clip"]
+nodes/Clip/node = SubResource("walk_point_3")
+node_connections = [&"output", 0, &"Clip"]
+
+[sub_resource type="AnimationNodeAnimation" id="walk_point_4"]
+animation = &"walk_s"
+
+[sub_resource type="AnimationNodeBlendTree" id="walk_point_4_clip"]
+nodes/Clip/node = SubResource("walk_point_4")
+node_connections = [&"output", 0, &"Clip"]
+
+[sub_resource type="AnimationNodeAnimation" id="walk_point_5"]
+animation = &"walk_se"
+
+[sub_resource type="AnimationNodeBlendTree" id="walk_point_5_clip"]
+nodes/Clip/node = SubResource("walk_point_5")
+node_connections = [&"output", 0, &"Clip"]
+
+[sub_resource type="AnimationNodeAnimation" id="walk_point_6"]
+animation = &"walk_e"
+
+[sub_resource type="AnimationNodeBlendTree" id="walk_point_6_clip"]
+nodes/Clip/node = SubResource("walk_point_6")
+node_connections = [&"output", 0, &"Clip"]
+
+[sub_resource type="AnimationNodeAnimation" id="walk_point_7"]
+animation = &"walk_ne"
+
+[sub_resource type="AnimationNodeBlendTree" id="walk_point_7_clip"]
+nodes/Clip/node = SubResource("walk_point_7")
+node_connections = [&"output", 0, &"Clip"]
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="walk_directions"]
+blend_point_0/node = SubResource("walk_point_0_clip")
+blend_point_0/pos = Vector2(0, -1)
+blend_point_1/node = SubResource("walk_point_1_clip")
+blend_point_1/pos = Vector2(0.707, -0.707)
+blend_point_2/node = SubResource("walk_point_2_clip")
+blend_point_2/pos = Vector2(1, 0)
+blend_point_3/node = SubResource("walk_point_3_clip")
+blend_point_3/pos = Vector2(0.707, 0.707)
+blend_point_4/node = SubResource("walk_point_4_clip")
+blend_point_4/pos = Vector2(0, 1)
+blend_point_5/node = SubResource("walk_point_5_clip")
+blend_point_5/pos = Vector2(-0.707, 0.707)
+blend_point_6/node = SubResource("walk_point_6_clip")
+blend_point_6/pos = Vector2(-1, 0)
+blend_point_7/node = SubResource("walk_point_7_clip")
+blend_point_7/pos = Vector2(-0.707, -0.707)
+blend_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="start_idle"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="locomotion_transition"]
+
+[sub_resource type="AnimationNodeStateMachine" id="locomotion"]
+states/Idle/node = SubResource("idle_directions")
+states/Idle/position = Vector2(360, 90)
+states/Walk/node = SubResource("walk_directions")
+states/Walk/position = Vector2(570, 90)
+transitions = ["Start", "Idle", SubResource("start_idle"), "Idle", "Walk", SubResource("locomotion_transition"), "Walk", "Idle", SubResource("locomotion_transition")]
 
 [node name="CharacterBody2D" type="CharacterBody2D" unique_id=921682835 groups=["player"]]
 collision_layer = 2
@@ -13,10 +287,32 @@ script = ExtResource("1_qug0s")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1762905978]
 z_index = 1
-scale = Vector2(0.13, 0.13)
+texture_filter = 1
+scale = Vector2(2.8, 2.8)
 texture = ExtResource("2_gd05a")
+hframes = 5
+vframes = 5
+frame = 20
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("siesta_clips")
+}
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+tree_root = SubResource("locomotion")
+anim_player = NodePath("../AnimationPlayer")
+parameters/Idle/blend_position = Vector2(0, 1)
+parameters/Walk/blend_position = Vector2(0, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1706881245]
+shape = SubResource("RectangleShape2D_86iwx")
+
+[node name="ContactDetector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactDetector"]
 shape = SubResource("RectangleShape2D_86iwx")
 
 [node name="Timer" type="Timer" parent="." unique_id=1867090129]

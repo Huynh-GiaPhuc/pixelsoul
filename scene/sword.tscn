@@ -9,7 +9,8 @@ size = Vector2(24, 57)
 [node name="sword" type="Area2D" unique_id=428074402]
 light_mask = 7
 collision_layer = 16
-collision_mask = 6
+collision_mask = 4
+z_index = 2
 script = ExtResource("1_bk6pr")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2105798099]

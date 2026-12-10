@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <g id="orc">
+      <path d="M17 81h65v5H17zM24 77h48v4H24z" fill="#19271e"/>
+      <path d="M69 40h5v33h-5z" fill="#4a3022"/>
+      <path d="M71 37h4v35h-4z" fill="#93623a"/>
+      <path d="M69 36h9v4h-9zM66 31h9v5h-9z" fill="#c1a775"/>
+      <path d="M72 30h11v5h-11zM78 35h8v9h-8zM73 40h10v5h-10zM67 36h7v8h-7z" fill="#26342b"/>
+      <path d="M73 32h9v4h-9zM79 37h5v5h-5z" fill="#879077"/>
+      <path d="M30 60h15v17H30zM53 59h16v18H53z" fill="#263329"/>
+      <path d="M28 72h20v7H28zM51 72h21v7H51z" fill="#382a20"/>
+      <path d="M26 77h22v6H26zM49 77h24v6H49z" fill="#171f1c"/>
+      <path d="M29 79h14v2H29zM52 79h15v2H52z" fill="#97704a"/>
+      <path d="M26 42h12v17H26zM62 42h12v18H62z" fill="#315336"/>
+      <path d="M23 45h11v11H23zM66 44h11v12H66z" fill="#4d7b3d"/>
+      <path d="M28 47h6v5h-6zM68 46h6v5h-6z" fill="#9bb64b"/>
+      <path d="M31 39h39v26H31z" fill="#1d2b22"/>
+      <path d="M34 41h33v21H34z" fill="#426b39"/>
+      <path d="M38 43h26v15H38z" fill="#659246"/>
+      <path d="M37 45h6v8h-6zM61 45h5v8h-5z" fill="#79a54a"/>
+      <path d="M42 46h6v3h-6zM57 46h6v3h-6z" fill="#f3d37a"/>
+      <path d="M43 47h3v2h-3zM58 47h3v2h-3z" fill="#392820"/>
+      <path d="M49 51h8v3h-8zM47 54h4v4h-4zM56 54h4v4h-4z" fill="#f0ead3"/>
+      <path d="M45 59h15v4H45z" fill="#b68e4c"/>
+      <path d="M28 60h44v8H28z" fill="#553827"/>
+      <path d="M32 63h36v4H32z" fill="#86603a"/>
+      <path d="M33 67h33v12H33z" fill="#2c3c2c"/>
+      <path d="M37 68h24v8H37z" fill="#48623a"/>
+      <path d="M43 68h12v5H43zM47 71h5v4h-5z" fill="#d0a74e"/>
+      <path d="M31 63h5v12h-5zM64 63h5v12h-5z" fill="#a16f3c"/>
+      <path d="M33 63h3v7h-3zM64 63h3v7h-3z" fill="#d39a45"/>
+      <path d="M38 69h5v3h-5zM57 69h5v3h-5z" fill="#a3a36a"/>
+      <path d="M28 34h10v9H28zM65 34h10v9H65z" fill="#1d2b22"/>
+      <path d="M30 35h9v6h-9zM64 35h9v6h-9z" fill="#5b8540"/>
+      <path d="M34 29h32v13H34z" fill="#1c2a22"/>
+      <path d="M37 29h26v10H37z" fill="#4d6935"/>
+      <path d="M42 26h17v6H42zM37 25h7v7h-7zM57 24h7v8h-7z" fill="#242c22"/>
+      <path d="M43 27h15v4H43zM39 26h4v5h-4zM58 25h4v5h-4z" fill="#8a9b45"/>
+      <path d="M43 31h20v8H43z" fill="#799847"/>
+      <path d="M46 32h6v4h-6zM56 32h5v4h-5z" fill="#dfc96f"/>
+      <path d="M47 33h3v2h-3zM57 33h3v2h-3z" fill="#273225"/>
+      <path d="M47 37h4v3h-4zM58 37h4v3h-4z" fill="#f1ead1"/>
+      <path d="M51 36h4v6h-4z" fill="#314b32"/>
+      <path d="M43 40h5v5h-5zM59 40h5v5h-5z" fill="#e7dfba"/>
+      <path d="M44 40h3v3h-3zM60 40h3v3h-3z" fill="#fff3d3"/>
+      <path d="M41 24h5v4h-5zM55 22h5v5h-5z" fill="#486b37"/>
+      <path d="M47 23h6v4h-6zM50 20h4v5h-4z" fill="#6b9142"/>
+      <path d="M39 22h5v4h-5zM58 21h5v4h-5z" fill="#9cb34d"/>
+      <path d="M45 21h3v3h-3zM54 19h3v3h-3z" fill="#d1c368"/>
+    </g>
+    <g id="orc_swing">
+      <use href="#orc"/>
+      <path d="M63 45h9v5h-9zM69 40h7v6h-7z" fill="#5a8b42"/>
+      <path d="M72 28h5v17h-5z" fill="#93623a"/>
+      <path d="M69 23h11v5H69zM75 18h10v7H75zM82 21h8v11h-8zM75 27h9v6h-9z" fill="#29372c"/>
+      <path d="M77 20h8v4h-8zM84 23h4v6h-4z" fill="#a9b093"/>
+      <path d="M70 28h4v16h-4z" fill="#c08a49"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#orc" x="0" y="0"/><use href="#orc" x="100" y="-1"/>
+    <use href="#orc" x="200" y="0"/><use href="#orc" x="300" y="-1"/>
+    <use href="#orc" x="400" y="0"/><use href="#orc" x="500" y="-1"/>
+  </g>
+  <g>
+    <use href="#orc" x="0" y="100"/><use href="#orc" x="100" y="101"/>
+    <use href="#orc" x="200" y="100"/><use href="#orc" x="300" y="101"/>
+    <use href="#orc" x="400" y="100"/><use href="#orc" x="500" y="101"/>
+    <use href="#orc" x="600" y="100"/><use href="#orc" x="700" y="101"/>
+  </g>
+  <g>
+    <use href="#orc_swing" x="0" y="200"/><use href="#orc_swing" x="100" y="200"/>
+    <use href="#orc_swing" x="200" y="200"/><use href="#orc_swing" x="300" y="200"/>
+    <use href="#orc_swing" x="400" y="200"/><use href="#orc_swing" x="500" y="200"/>
+  </g>
+  <g>
+    <use href="#orc" x="0" y="300"/><use href="#orc" x="100" y="300"/>
+    <use href="#orc" x="200" y="300"/><use href="#orc" x="300" y="300"/>
+    <path d="M39 342h18v5H39zM41 347h15v4H41z" fill="#d77b4e"/>
+    <path d="M141 342h18v5h-18zM143 347h15v4h-15z" fill="#d77b4e"/>
+  </g>
+  <g>
+    <use href="#orc" x="0" y="400" transform="translate(0 400) scale(1 .58) translate(0 -400)"/>
+    <use href="#orc" x="100" y="400" transform="translate(0 400) scale(1 .58) translate(0 -400)"/>
+    <use href="#orc" x="200" y="400" transform="translate(0 400) scale(1 .58) translate(0 -400)"/>
+    <use href="#orc" x="300" y="400" transform="translate(0 400) scale(1 .58) translate(0 -400)"/>
+  </g>
+  <g>
+    <use href="#orc_swing" x="0" y="500"/><use href="#orc_swing" x="100" y="500"/>
+    <use href="#orc_swing" x="200" y="500"/><use href="#orc_swing" x="300" y="500"/>
+    <use href="#orc_swing" x="400" y="500"/><use href="#orc_swing" x="500" y="500"/>
+  </g>
+</svg>

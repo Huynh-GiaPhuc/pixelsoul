@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="500" viewBox="0 0 600 500">
+  <defs>
+    <g id="wolf">
+      <path d="M13 73h73v5H13zM19 69h62v4H19z" fill="#1a2822"/>
+      <path d="M20 57h10v-9h9v-8h14v-5h19v6h9v8h8v10h-7v9h-8v5H35v-4h-9v-5h-7z" fill="#202c27"/>
+      <path d="M25 56h9v-8h9v-7h12v-4h16v6h9v8h8v8h-7v8h-8v5H37v-4h-8v-5h-4z" fill="#46523a"/>
+      <path d="M31 53h10v-8h11v-4h12v5h10v6h8v7h-8v7H39v-5h-8z" fill="#6b7646"/>
+      <path d="M22 48h8v-8h5v10h-5v7h-7zM28 43h5v7h-5z" fill="#29392c"/>
+      <path d="M72 45h7v-7h5v12h-6zM78 41h6v8h-6z" fill="#2b372a"/>
+      <path d="M37 43h7v-6h6v9h-7zM43 39h6v6h-6z" fill="#8e914d"/>
+      <path d="M35 52h6v5h-6zM52 48h6v6h-6zM65 51h7v5h-7z" fill="#7e8f4b"/>
+      <path d="M76 53h9v8h-9zM82 57h8v5h-8zM76 61h12v4H76z" fill="#d0c293"/>
+      <path d="M83 56h7v4h-7z" fill="#e1d8b8"/>
+      <path d="M78 53h3v4h-3z" fill="#f0c65c"/>
+      <path d="M79 54h2v2h-2z" fill="#291f1d"/>
+      <path d="M82 62h5v2h-5zM75 64h7v2h-7z" fill="#4e372d"/>
+      <path d="M82 65h5v3h-5zM76 67h5v3h-5z" fill="#eee2c2"/>
+      <path d="M43 64h8v9h-8zM64 64h8v9h-8z" fill="#394233"/>
+      <path d="M40 71h13v5H40zM61 71h14v5H61z" fill="#25312a"/>
+      <path d="M44 72h7v2h-7zM65 72h7v2h-7z" fill="#9e8c5c"/>
+      <path d="M30 47h5v4h-5zM57 42h5v4h-5zM68 44h5v4h-5z" fill="#ad9d57"/>
+      <path d="M51 57h5v3h-5zM58 60h5v3h-5zM47 63h5v3h-5z" fill="#303f2d"/>
+      <path d="M18 49h4v4h-4zM15 54h5v4h-5zM20 60h6v4h-6z" fill="#6f8244"/>
+      <path d="M24 44h4v4h-4zM29 40h4v4h-4zM35 37h4v4h-4z" fill="#a2a257"/>
+    </g>
+    <g id="wolf_attack">
+      <use href="#wolf"/>
+      <path d="M77 58h14v4H77zM84 54h7v4h-7z" fill="#eee2c2"/>
+      <path d="M88 51h3v6h-3zM91 53h3v4h-3z" fill="#d8664a"/>
+      <path d="M16 45h6v-6h5v9h-7v8h-5z" fill="#a2a257"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#wolf" x="0" y="0"/><use href="#wolf" x="100" y="-1"/>
+    <use href="#wolf" x="200" y="0"/><use href="#wolf" x="300" y="-1"/>
+  </g>
+  <g>
+    <use href="#wolf" x="0" y="100" transform="translate(0 1)"/>
+    <use href="#wolf" x="100" y="100" transform="translate(0 -1)"/>
+    <use href="#wolf" x="200" y="100" transform="translate(1 1)"/>
+    <use href="#wolf" x="300" y="100" transform="translate(-1 -1)"/>
+    <use href="#wolf" x="400" y="100" transform="translate(0 1)"/>
+    <use href="#wolf" x="500" y="100" transform="translate(1 -1)"/>
+  </g>
+  <g>
+    <use href="#wolf_attack" x="0" y="200"/><use href="#wolf_attack" x="100" y="200"/>
+    <use href="#wolf_attack" x="200" y="200"/><use href="#wolf_attack" x="300" y="200"/>
+    <use href="#wolf_attack" x="400" y="200"/><use href="#wolf_attack" x="500" y="200"/>
+  </g>
+  <g>
+    <use href="#wolf" x="0" y="300"/><use href="#wolf" x="100" y="300"/>
+    <use href="#wolf" x="200" y="300"/><use href="#wolf" x="300" y="300"/>
+    <path d="M41 349h8v3h-8zM54 354h8v3h-8zM141 349h8v3h-8zM154 354h8v3h-8z" fill="#dc8060"/>
+  </g>
+  <g>
+    <use href="#wolf" x="0" y="400" transform="translate(0 9) scale(1 .75)"/>
+    <use href="#wolf" x="100" y="400" transform="translate(0 9) scale(1 .75)"/>
+    <use href="#wolf" x="200" y="400" transform="translate(0 9) scale(1 .75)"/>
+    <use href="#wolf" x="300" y="400" transform="translate(0 9) scale(1 .75)"/>
+    <use href="#wolf" x="400" y="400" transform="translate(0 9) scale(1 .75)"/>
+    <use href="#wolf" x="500" y="400" transform="translate(0 9) scale(1 .75)"/>
+  </g>
+</svg>

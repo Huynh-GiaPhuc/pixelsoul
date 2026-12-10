@@ -1,6 +1,8 @@
 extends CharacterBody2D
 class_name SlimeEnemy
 
+const ATTACK_WINDUP_DURATION := 0.4
+
 @export_enum("Small", "Medium", "Large") var slime_size: int = 2
 @export var fuse_after_seconds: float = 8.0
 @export var fusion_range: float = 90.0
@@ -20,6 +22,11 @@ var _target: Node2D
 var _slime_scene: PackedScene
 var _undamaged_time: float = 0.0
 var _attack_timer: float = 0.0
+var _attack_windup_remaining: float = 0.0
+var _attack_warning: Label
+var _attack_hitbox_fill: Polygon2D
+var _attack_hitbox_outline: Line2D
+var _warning_pulse: float = 0.0
 var _is_dead: bool = false
 var _is_fusing: bool = false
 var _passive_after_split: bool = false
@@ -31,7 +38,10 @@ func _ready() -> void:
 	if not sprite.animation_finished.is_connected(_on_animation_finished):
 		sprite.animation_finished.connect(_on_animation_finished)
 	sprite.play("idle")
+	_create_collision_outline()
 	_create_health_bar()
+	_create_attack_warning()
+	_create_attack_hitbox()
 	_update_health_bar()
 	_slime_scene = load("res://scene/slime.tscn") as PackedScene
 	if _slime_scene == null:
@@ -91,6 +101,70 @@ func _update_health_bar() -> void:
 	var full_width := 42.0 * visual.scale.x
 	_health_fill.size.x = full_width * clampf(float(current_hp) / float(max_hp), 0.0, 1.0)
 
+func _create_attack_warning() -> void:
+	_attack_warning = Label.new()
+	_attack_warning.position = Vector2(-48.0, -50.0)
+	_attack_warning.size = Vector2(96.0, 36.0)
+	_attack_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_attack_warning.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_attack_warning.add_theme_font_size_override("font_size", 22)
+	_attack_warning.add_theme_color_override("font_color", Color(1.0, 0.12, 0.06))
+	_attack_warning.add_theme_color_override("font_outline_color", Color(0.1, 0.02, 0.02))
+	_attack_warning.add_theme_constant_override("outline_size", 5)
+	_attack_warning.z_index = 10
+	_attack_warning.visible = false
+	add_child(_attack_warning)
+
+func _create_collision_outline() -> void:
+	if collision.shape == null:
+		return
+	var outline := Line2D.new()
+	if collision.shape is CircleShape2D:
+		var radius := (collision.shape as CircleShape2D).radius
+		for index in range(32):
+			outline.add_point(Vector2.from_angle(TAU * float(index) / 32.0) * radius)
+	else:
+		var rect := collision.shape.get_rect()
+		outline.points = PackedVector2Array([
+			rect.position,
+			Vector2(rect.end.x, rect.position.y),
+			rect.end,
+			Vector2(rect.position.x, rect.end.y)
+		])
+	outline.closed = true
+	outline.width = 2.0
+	outline.default_color = Color(1.0, 0.8, 0.18, 0.85)
+	outline.z_index = 3
+	collision.add_child(outline)
+
+func _create_attack_hitbox() -> void:
+	_attack_hitbox_fill = Polygon2D.new()
+	_attack_hitbox_fill.color = Color(1.0, 0.05, 0.03, 0.16)
+	_attack_hitbox_fill.z_index = 0
+	_attack_hitbox_fill.visible = false
+	add_child(_attack_hitbox_fill)
+
+	_attack_hitbox_outline = Line2D.new()
+	_attack_hitbox_outline.width = 2.5
+	_attack_hitbox_outline.default_color = Color(1.0, 0.12, 0.08, 0.95)
+	_attack_hitbox_outline.z_index = 0
+	_attack_hitbox_outline.visible = false
+	add_child(_attack_hitbox_outline)
+
+func _set_attack_hitbox_radius(radius: float) -> void:
+	var points := PackedVector2Array()
+	for index in range(32):
+		points.append(Vector2.from_angle(TAU * float(index) / 32.0) * radius)
+	_attack_hitbox_fill.polygon = points
+	_attack_hitbox_outline.points = points
+	_attack_hitbox_outline.closed = true
+	_attack_hitbox_fill.visible = true
+	_attack_hitbox_outline.visible = true
+
+func _hide_attack_hitbox() -> void:
+	_attack_hitbox_fill.visible = false
+	_attack_hitbox_outline.visible = false
+
 func _physics_process(delta: float) -> void:
 	if _is_dead or _is_fusing:
 		return
@@ -102,6 +176,9 @@ func _physics_process(delta: float) -> void:
 	if _try_fuse():
 		return
 	if _target == null:
+		_attack_windup_remaining = 0.0
+		_attack_warning.visible = false
+		_hide_attack_hitbox()
 		velocity = Vector2.ZERO
 		move_and_slide()
 		_clamp_to_viewport()
@@ -110,6 +187,16 @@ func _physics_process(delta: float) -> void:
 
 	if _passive_after_split:
 		_retreat_from_player()
+		return
+
+	if _attack_windup_remaining > 0.0:
+		_attack_windup_remaining = maxf(_attack_windup_remaining - delta, 0.0)
+		_update_attack_warning(delta)
+		velocity = Vector2.ZERO
+		move_and_slide()
+		_clamp_to_viewport()
+		if _attack_windup_remaining == 0.0:
+			_finish_melee_attack()
 		return
 
 	_chase_and_attack()
@@ -123,9 +210,7 @@ func _chase_and_attack() -> void:
 	var to_target := _target.global_position - global_position
 	var direction := to_target.normalized() if to_target.length_squared() > 0.0 else Vector2.RIGHT
 	sprite.flip_h = direction.x < 0.0
-	var contact_distance := _get_collision_radius(collision, direction)
-	var target_collision := _target.get_node_or_null("CollisionShape2D") as CollisionShape2D
-	contact_distance += _get_collision_radius(target_collision, direction) + 12.0
+	var contact_distance := _get_attack_contact_distance()
 
 	if to_target.length() > contact_distance:
 		velocity = direction * move_speed
@@ -133,13 +218,45 @@ func _chase_and_attack() -> void:
 	else:
 		velocity = Vector2.ZERO
 		if _attack_timer <= 0.0 and _target.has_method("take_damage"):
-			_target.take_damage(contact_damage)
-			_attack_timer = 1.0
-			_play_action_animation("attack")
+			_start_melee_attack()
 		else:
 			_play_motion_animation("idle")
 	move_and_slide()
 	_clamp_to_viewport()
+
+func _get_attack_contact_distance() -> float:
+	var to_target := _target.global_position - global_position
+	var direction := to_target.normalized() if to_target.length_squared() > 0.0 else Vector2.RIGHT
+	var target_collision := _target.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	return (
+		_get_collision_radius(collision, direction)
+		+ _get_collision_radius(target_collision, direction)
+		+ 12.0
+	)
+
+func _start_melee_attack() -> void:
+	_attack_windup_remaining = ATTACK_WINDUP_DURATION
+	_attack_timer = 1.0
+	_attack_warning.text = "! %.1fs" % _attack_windup_remaining
+	_attack_warning.visible = true
+	_set_attack_hitbox_radius(_get_attack_contact_distance())
+	_play_action_animation("attack")
+
+func _finish_melee_attack() -> void:
+	_attack_warning.visible = false
+	_hide_attack_hitbox()
+	if (
+		_target != null
+		and is_instance_valid(_target)
+		and _target.has_method("take_damage")
+		and global_position.distance_to(_target.global_position) <= _get_attack_contact_distance()
+	):
+		_target.take_damage(contact_damage)
+
+func _update_attack_warning(delta: float) -> void:
+	_warning_pulse += delta * 12.0
+	_attack_warning.scale = Vector2.ONE * (1.0 + 0.14 * sin(_warning_pulse))
+	_attack_warning.text = "! %.1fs" % _attack_windup_remaining
 
 func _retreat_from_player() -> void:
 	var to_player := _target.global_position - global_position
@@ -251,12 +368,17 @@ func take_damage(amount: int) -> void:
 	if current_hp <= 0:
 		_die()
 	else:
+		_attack_windup_remaining = 0.0
+		_attack_warning.visible = false
+		_hide_attack_hitbox()
 		_play_action_animation("hurt")
 
 func _die() -> void:
 	if _is_dead:
 		return
 	_is_dead = true
+	_attack_warning.visible = false
+	_hide_attack_hitbox()
 	_disable_collision()
 	sprite.play("death")
 
@@ -301,3 +423,6 @@ func _disable_collision() -> void:
 
 func is_alive() -> bool:
 	return not _is_dead or (not _is_fusing and slime_size > 0 and not _death_animation_finished)
+
+func get_contact_damage() -> int:
+	return contact_damage

@@ -1,6 +1,6 @@
 [gd_resource type="SpriteFrames" load_steps=10 format=3]
 
-[ext_resource type="Texture2D" path="res://asset/environment/puddle_sheet.png" id="1_puddle"]
+[ext_resource type="Texture2D" path="res://asset/environment/puddle_jungle_sheet.svg" id="1_puddle"]
 
 [sub_resource type="AtlasTexture" id="idle_0"]
 atlas = ExtResource("1_puddle")

@@ -16,6 +16,7 @@ extends Node2D
 
 var active_sword: Area2D
 var _warned_missing_sword: bool = false
+var _is_dragging: bool = false
 
 func _ready() -> void:
 	if max_radius <= 0.0:
@@ -51,6 +52,9 @@ func _process(delta: float) -> void:
 			_warned_missing_sword = true
 		return
 
+	if _is_wielder_stunned() and _is_dragging:
+		_end_swing()
+
 	var mouse_world_pos: Vector2 = get_global_mouse_position()
 	var to_mouse: Vector2 = mouse_world_pos - global_position
 	var raw_dist: float = to_mouse.length()
@@ -75,6 +79,14 @@ func _process(delta: float) -> void:
 	)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_begin_swing()
+		else:
+			_end_swing()
+		get_viewport().set_input_as_handled()
+		return
+
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		if sword_1 == null or sword_2 == null:
 			return
@@ -83,7 +95,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_equip_sword(sword_1, sword_2)
 
+## Returns whether the active blade is being swung by a mouse drag.
+func is_swinging() -> bool:
+	return _is_dragging
+
+func _begin_swing() -> void:
+	if active_sword == null or _is_wielder_stunned():
+		return
+	_is_dragging = true
+	_reset_swing_tracking(active_sword)
+
+func _end_swing() -> void:
+	_is_dragging = false
+	if active_sword != null:
+		_reset_swing_tracking(active_sword)
+
+func _reset_swing_tracking(sword_to_reset: Area2D) -> void:
+	sword_to_reset.set("last_position", sword_to_reset.global_position)
+	sword_to_reset.set("accumulated_distance", 0.0)
+	sword_to_reset.set("current_speed", 0.0)
+	sword_to_reset.set("_swing_locked", false)
+
+func _is_wielder_stunned() -> bool:
+	var wielder := get_parent()
+	return wielder != null and wielder.has_method("is_stunned") and bool(wielder.call("is_stunned"))
+
 func _equip_sword(equip: Area2D, unequip: Area2D) -> void:
+	if _is_dragging:
+		_end_swing()
 	active_sword = equip
 
 	unequip.visible = false

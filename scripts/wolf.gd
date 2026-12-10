@@ -3,6 +3,7 @@ extends CharacterBody2D
 enum Form { WOLF, LEADER, BLOOD }
 
 const LUNGE_WINDUP_DURATION := 0.45
+const MELEE_WINDUP_DURATION := 0.4
 const BLOOD_COMBO_DASHES := 2
 const BLOOD_SPECIAL_COOLDOWN := 8.0
 
@@ -27,6 +28,13 @@ var _lunge_speed: float = 0.0
 var _lunge_remaining: float = 0.0
 var _windup_remaining: float = 0.0
 var _windup_lunge_duration: float = 0.0
+var _melee_windup_remaining: float = 0.0
+var _melee_attack_damage: int = 0
+var _melee_attack_range: float = 0.0
+var _attack_warning: Label
+var _attack_hitbox_fill: Polygon2D
+var _attack_hitbox_outline: Line2D
+var _warning_pulse: float = 0.0
 var _charge_indicator: Line2D
 var _charge_arrow: Line2D
 var _blood_combo_active: bool = false
@@ -43,7 +51,10 @@ func _ready() -> void:
 	if not sprite.animation_finished.is_connected(_on_animation_finished):
 		sprite.animation_finished.connect(_on_animation_finished)
 	_configure_form()
+	_create_collision_outline()
 	_create_charge_indicators()
+	_create_attack_warning()
+	_create_attack_hitbox()
 	_current_hp = _max_hp
 	sprite.play("idle")
 	_create_health_bar()
@@ -131,11 +142,79 @@ func _create_charge_indicators() -> void:
 func _update_charge_indicator(progress: float) -> void:
 	_charge_indicator.scale = Vector2.ONE * (1.0 + 0.15 * progress)
 	_charge_indicator.width = 2.0 + 2.0 * progress
-	_charge_indicator.default_color = Color(1.0, 0.42 + 0.4 * progress, 0.08, 0.4 + 0.6 * progress)
+	_charge_indicator.default_color = Color(1.0, 0.12 + 0.18 * progress, 0.04, 0.6 + 0.4 * progress)
 
 func _hide_charge_indicators() -> void:
 	_charge_indicator.visible = false
 	_charge_arrow.visible = false
+
+func _create_attack_warning() -> void:
+	_attack_warning = Label.new()
+	_attack_warning.position = Vector2(-48.0, -66.0)
+	_attack_warning.size = Vector2(96.0, 36.0)
+	_attack_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_attack_warning.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_attack_warning.add_theme_font_size_override("font_size", 22)
+	_attack_warning.add_theme_color_override("font_color", Color(1.0, 0.12, 0.06))
+	_attack_warning.add_theme_color_override("font_outline_color", Color(0.1, 0.02, 0.02))
+	_attack_warning.add_theme_constant_override("outline_size", 5)
+	_attack_warning.z_index = 10
+	_attack_warning.visible = false
+	add_child(_attack_warning)
+
+func _create_collision_outline() -> void:
+	if collision.shape == null or not collision.shape is CircleShape2D:
+		return
+	var outline := Line2D.new()
+	var radius := (collision.shape as CircleShape2D).radius
+	for index in range(32):
+		outline.add_point(Vector2.from_angle(TAU * float(index) / 32.0) * radius)
+	outline.closed = true
+	outline.width = 2.0
+	outline.default_color = Color(1.0, 0.8, 0.18, 0.85)
+	outline.z_index = 3
+	collision.add_child(outline)
+
+func _create_attack_hitbox() -> void:
+	_attack_hitbox_fill = Polygon2D.new()
+	_attack_hitbox_fill.color = Color(1.0, 0.05, 0.03, 0.16)
+	_attack_hitbox_fill.z_index = 0
+	_attack_hitbox_fill.visible = false
+	add_child(_attack_hitbox_fill)
+
+	_attack_hitbox_outline = Line2D.new()
+	_attack_hitbox_outline.width = 2.5
+	_attack_hitbox_outline.default_color = Color(1.0, 0.12, 0.08, 0.95)
+	_attack_hitbox_outline.z_index = 0
+	_attack_hitbox_outline.visible = false
+	add_child(_attack_hitbox_outline)
+
+func _set_attack_hitbox(center: Vector2, radius: float) -> void:
+	var points := PackedVector2Array()
+	for index in range(32):
+		points.append(Vector2.from_angle(TAU * float(index) / 32.0) * radius)
+	_attack_hitbox_fill.position = center
+	_attack_hitbox_outline.position = center
+	_attack_hitbox_fill.polygon = points
+	_attack_hitbox_outline.points = points
+	_attack_hitbox_outline.closed = true
+	_attack_hitbox_fill.visible = true
+	_attack_hitbox_outline.visible = true
+
+func _hide_attack_hitbox() -> void:
+	_attack_hitbox_fill.visible = false
+	_attack_hitbox_outline.visible = false
+
+func _update_attack_warning(delta: float) -> void:
+	var is_winding_up := _windup_remaining > 0.0 or _melee_windup_remaining > 0.0
+	_attack_warning.visible = is_winding_up
+	_attack_hitbox_fill.visible = is_winding_up
+	_attack_hitbox_outline.visible = is_winding_up
+	if is_winding_up:
+		_warning_pulse += delta * 12.0
+		_attack_warning.scale = Vector2.ONE * (1.0 + 0.14 * sin(_warning_pulse))
+		var remaining := _windup_remaining if _windup_remaining > 0.0 else _melee_windup_remaining
+		_attack_warning.text = "! %.1fs" % remaining
 
 func _physics_process(delta: float) -> void:
 	if _is_dead:
@@ -148,6 +227,9 @@ func _physics_process(delta: float) -> void:
 		_find_target()
 	if _target == null:
 		_windup_remaining = 0.0
+		_melee_windup_remaining = 0.0
+		_attack_warning.visible = false
+		_hide_attack_hitbox()
 		_hide_charge_indicators()
 		velocity = Vector2.ZERO
 		move_and_slide()
@@ -155,6 +237,7 @@ func _physics_process(delta: float) -> void:
 		_play_motion_animation("idle")
 		return
 	_update_facing()
+	_update_attack_warning(delta)
 
 	if _windup_remaining > 0.0:
 		_windup_remaining = maxf(_windup_remaining - delta, 0.0)
@@ -184,6 +267,14 @@ func _physics_process(delta: float) -> void:
 		if _blood_combo_wait == 0.0:
 			_start_blood_lunge()
 		return
+	if _melee_windup_remaining > 0.0:
+		_melee_windup_remaining = maxf(_melee_windup_remaining - delta, 0.0)
+		velocity = Vector2.ZERO
+		move_and_slide()
+		_clamp_to_viewport()
+		if _melee_windup_remaining == 0.0:
+			_finish_melee_attack()
+		return
 	var to_player := _target.global_position - global_position
 	var distance := to_player.length()
 	var direction := to_player.normalized() if distance > 0.0 else Vector2.RIGHT
@@ -208,8 +299,7 @@ func _move_small_wolf(direction: Vector2, distance: float) -> void:
 		velocity = Vector2.ZERO
 		_play_motion_animation("idle")
 		if distance <= 100.0 and _attack_timer <= 0.0:
-			_damage_player(_attack_damage, 100.0)
-			_attack_timer = 0.9
+			_start_melee_attack(_attack_damage, 100.0, 0.9)
 	move_and_slide()
 	_clamp_to_viewport()
 
@@ -234,8 +324,7 @@ func _move_leader(direction: Vector2, distance: float) -> void:
 	move_and_slide()
 	_clamp_to_viewport()
 	if distance <= 125.0 and _attack_timer <= 0.0:
-		_damage_player(_attack_damage, 130.0)
-		_attack_timer = 1.2
+		_start_melee_attack(_attack_damage, 130.0, 1.2)
 	else:
 		_play_motion_animation("walk" if velocity.length_squared() > 0.0 else "idle")
 
@@ -250,8 +339,7 @@ func _move_blood_wolf(direction: Vector2, distance: float) -> void:
 	else:
 		velocity = Vector2.ZERO
 		if _attack_timer <= 0.0:
-			_damage_player(_attack_damage, 120.0)
-			_attack_timer = 0.8
+			_start_melee_attack(_attack_damage, 120.0, 0.8)
 		else:
 			_play_motion_animation("idle")
 	move_and_slide()
@@ -287,18 +375,26 @@ func _begin_lunge_windup() -> void:
 	_windup_remaining = LUNGE_WINDUP_DURATION
 	_charge_indicator.visible = true
 	_charge_arrow.visible = true
+	var lunge_distance := _lunge_speed * _windup_lunge_duration
+	var arrow_head_length := minf(18.0, lunge_distance * 0.25)
 	_charge_arrow.points = PackedVector2Array([
 		Vector2.ZERO,
-		_lunge_direction * 43.0,
-		_lunge_direction * 30.0 + _lunge_direction.orthogonal() * 8.0,
-		_lunge_direction * 43.0,
-		_lunge_direction * 30.0 - _lunge_direction.orthogonal() * 8.0
+		_lunge_direction * lunge_distance,
+		_lunge_direction * (lunge_distance - arrow_head_length) + _lunge_direction.orthogonal() * 8.0,
+		_lunge_direction * lunge_distance,
+		_lunge_direction * (lunge_distance - arrow_head_length) - _lunge_direction.orthogonal() * 8.0
 	])
+	var hitbox_radius := 105.0
+	if _blood_combo_active and _blood_combo_dash_count >= BLOOD_COMBO_DASHES:
+		hitbox_radius = 180.0
+	_set_attack_hitbox(_lunge_direction * lunge_distance, hitbox_radius)
 	_update_charge_indicator(0.0)
 	_play_action_animation("attack")
 
 func _begin_lunge_motion() -> void:
 	_windup_remaining = 0.0
+	_attack_warning.visible = false
+	_hide_attack_hitbox()
 	_lunge_remaining = _windup_lunge_duration
 	_hide_charge_indicators()
 	sprite.play("attack")
@@ -314,10 +410,24 @@ func _start_blood_lunge() -> void:
 	_lunge_speed = 460.0
 	if _blood_combo_dash_count == 1:
 		_windup_lunge_duration = 0.18
-		_begin_lunge_windup()
 	else:
-		_lunge_remaining = 0.18
-		sprite.play("attack")
+		_windup_lunge_duration = 0.18
+	_begin_lunge_windup()
+
+func _start_melee_attack(damage: int, attack_range: float, cooldown: float) -> void:
+	_melee_attack_damage = damage
+	_melee_attack_range = attack_range
+	_melee_windup_remaining = MELEE_WINDUP_DURATION
+	_attack_timer = cooldown
+	_attack_warning.text = "! %.1fs" % _melee_windup_remaining
+	_set_attack_hitbox(Vector2.ZERO, attack_range)
+	_play_action_animation("attack")
+
+func _finish_melee_attack() -> void:
+	_melee_windup_remaining = 0.0
+	_attack_warning.visible = false
+	_hide_attack_hitbox()
+	_damage_player(_melee_attack_damage, _melee_attack_range)
 
 func _finish_lunge() -> void:
 	if _blood_combo_active:
@@ -386,13 +496,17 @@ func take_damage(amount: int) -> void:
 		collision_layer = 0
 		collision_mask = 0
 		collision.set_deferred("disabled", true)
+		_hide_attack_hitbox()
 		if pack != null and pack.has_method("on_wolf_died"):
 			pack.call("on_wolf_died", self)
 		sprite.play("death")
 	else:
+		_melee_windup_remaining = 0.0
 		if _windup_remaining > 0.0:
 			_windup_remaining = 0.0
 			_hide_charge_indicators()
+		_attack_warning.visible = false
+		_hide_attack_hitbox()
 		_play_action_animation("hurt")
 
 func _play_motion_animation(animation_name: String) -> void:
@@ -411,6 +525,9 @@ func _on_animation_finished() -> void:
 
 func is_alive() -> bool:
 	return not _is_dead
+
+func get_contact_damage() -> int:
+	return _attack_damage
 
 func evolve_to_blood_wolf(dead_small_wolves: int) -> void:
 	if _is_dead or _form == Form.BLOOD:

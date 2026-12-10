@@ -9,7 +9,8 @@ size = Vector2(12, 36)
 
 [node name="sword2" type="Area2D" unique_id=501389276]
 collision_layer = 16
-collision_mask = 6
+collision_mask = 4
+z_index = 2
 script = ExtResource("1_s42jn")
 projectile_scene = ExtResource("2_0ilpg")
 

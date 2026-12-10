@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pride_act.gd" id="1_act"]
+[ext_resource type="PackedScene" path="res://scene/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/side_combat.gd" id="3_side_combat"]
+
+[node name="PrideAct" type="Node2D"]
+script = ExtResource("1_act")
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("2_player")]
+position = Vector2(500, 660)
+scale = Vector2(0.3, 0.3)
+
+[node name="SideCombat" type="Node2D" parent="."]
+z_index = 3
+script = ExtResource("3_side_combat")
