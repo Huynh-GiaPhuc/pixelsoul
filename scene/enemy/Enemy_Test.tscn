@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://nvoxnmryevx4"]
+
+[ext_resource type="PackedScene" uid="uid://bge3lgpeyjigo" path="res://scene/enemy/Enemy_Blueprint.tscn" id="1_gd85k"]
+[ext_resource type="Script" uid="uid://dn4m1lf3lmca" path="res://scipt/enemy/Enemy_Test1.gd" id="2_8gsn1"]
+
+[node name="EnemyBlueprint" unique_id=250467403 instance=ExtResource("1_gd85k")]
+script = ExtResource("2_8gsn1")
+stats = null

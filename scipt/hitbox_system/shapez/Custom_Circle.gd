@@ -13,6 +13,16 @@ extends Area2D
 var transparency:float = 1.0
 var points: PackedVector2Array = PackedVector2Array()
 
+func _init(
+	p_radius: float = 64.0,
+	p_angle_degrees: float = 90.0,
+	p_segments: int = 32,
+	p_color: Color = Color("#FF0000")
+) -> void:
+	radius = p_radius
+	angle_degrees = p_angle_degrees
+	segments = p_segments
+	color = p_color
 
 func _ready() -> void:
 	set_direction_vector(Vector2.RIGHT)
@@ -48,6 +58,7 @@ func set_direction_degree(direction_degree: float) -> void:
 	set_direction_vector(direction_vector)
 
 func _draw() -> void:
+	print(points[0])
 	if points.is_empty():
 		return
 
@@ -64,3 +75,22 @@ func _draw() -> void:
 		2.0,
 		true
 	)
+
+static func Create(
+	scene: PackedScene,
+	p_radius: float = 64.0,
+	p_angle: float = 90.0,
+	p_segments: int = 32,
+	p_color: Color = Color.RED
+) -> Custom_Circle:
+	var circle := scene.instantiate() as Custom_Circle
+	
+	if circle == null:
+		return null
+	
+	circle.radius = p_radius
+	circle.angle_degrees = p_angle
+	circle.segments = p_segments
+	circle.color = p_color
+	
+	return circle

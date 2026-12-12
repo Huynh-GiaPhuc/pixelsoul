@@ -1,13 +1,12 @@
 [gd_scene format=3 uid="uid://c0cxj0uyohx22"]
 
-[ext_resource type="PackedScene" uid="uid://bge3lgpeyjigo" path="res://scene/enemy/Enemy_Blueprint.tscn" id="2_o8lqk"]
+[ext_resource type="PackedScene" uid="uid://nvoxnmryevx4" path="res://scene/enemy/Enemy_Test.tscn" id="3_226k8"]
 [ext_resource type="PackedScene" uid="uid://brthmbkqcmm6k" path="res://scene/player.tscn" id="3_evaqy"]
 
 [node name="EnemyTestingGround" type="Node2D" unique_id=1100281815]
 
-[node name="EnemyBlueprint" parent="." unique_id=250467403 instance=ExtResource("2_o8lqk")]
-position = Vector2(505, 318)
-scale = Vector2(0.3, 0.3)
+[node name="EnemyBlueprint2" parent="." unique_id=250467403 instance=ExtResource("3_226k8")]
+position = Vector2(482, 125)
 
 [node name="CharacterBody2D2" parent="." unique_id=921682835 instance=ExtResource("3_evaqy")]
 position = Vector2(157, 640)
