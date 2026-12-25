@@ -4,12 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://cqkgh0xsk04jc" path="res://asset/LongSword.png" id="2_bk6pr"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bk6pr"]
-size = Vector2(24, 57)
+size = Vector2(10, 55)
 
 [node name="sword" type="Area2D" unique_id=428074402]
 light_mask = 7
 collision_layer = 16
-collision_mask = 4
+collision_mask = 36
 z_index = 2
 script = ExtResource("1_bk6pr")
 

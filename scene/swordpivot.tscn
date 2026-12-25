@@ -6,7 +6,6 @@
 
 [node name="swordpivot" type="Node2D" unique_id=1193378362 node_paths=PackedStringArray("sword_1", "sword_2")]
 script = ExtResource("1_1nsjm")
-distance = 40.0
 sword_1 = NodePath("sword")
 sword_2 = NodePath("sword2")
 

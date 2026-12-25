@@ -202,8 +202,7 @@ func set_side_view(enabled: bool) -> void:
 	motion_mode = MOTION_MODE_GROUNDED if enabled else MOTION_MODE_FLOATING
 	sprite.position = _sprite_home + Vector2(0.0, -24.0 if enabled else 0.0)
 	var sword_pivot: Node2D = $swordpivot
-	if enabled:
-		sword_pivot.call("_end_swing")
+	sword_pivot.call("reset_motion")
 	sword_pivot.process_mode = PROCESS_MODE_DISABLED if enabled else PROCESS_MODE_INHERIT
 	sword_pivot.visible = not enabled
 	_facing = Vector2.RIGHT if enabled else Vector2.DOWN
@@ -343,6 +342,7 @@ func _die_and_respawn() -> void:
 
 	await get_tree().create_timer(respawn_delay).timeout
 	global_position = _spawn_position
+	$swordpivot.reset_motion()
 	current_hp = max_hp
 	current_mana = max_mana
 	_invulnerability_remaining = maxf(invulnerability_duration, 0.0)
@@ -439,6 +439,7 @@ func _on_dash_timer_timeout() -> void:
 func enter_room(spawn_position: Vector2, refill_mana: bool = true) -> void:
 	_spawn_position = spawn_position
 	global_position = spawn_position
+	$swordpivot.reset_motion()
 	velocity = Vector2.ZERO
 	is_dashing = false
 	_root_remaining = 0.0

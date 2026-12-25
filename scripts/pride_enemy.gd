@@ -21,6 +21,10 @@ const INK := Color("#201d25")
 const PIXEL_CELL := Vector2i(32, 40)
 const GRACE_AFTER_TRANSFORMATION := 1.15
 const IMPACT_DURATION := 0.16
+const DAMAGE_IMMUNITY := 0.40
+const KNOCKBACK_DURATION := 0.15
+const GUARD_KNOCKBACK := 46.0
+const BOSS_KNOCKBACK := 15.0
 const BEAM_HALF_WIDTH := 36.0
 const NOVA_RADIUS := 126.0
 const PLAYER_HIT_MARGIN := 13.0
@@ -37,10 +41,14 @@ var _player: CharacterBody2D
 var _stats: Dictionary
 var _sprite: Sprite2D
 var _body_shape: CollisionShape2D
+var _blade_shape: CollisionShape2D
 var _windup := 0.0
 var _recovery := 0.0
 var _impact := 0.0
 var _flash_time := 0.0
+var _immune_time := 0.0
+var _knockback_time := 0.0
+var _knockback := Vector2.ZERO
 var _stun_time := 0.0
 var _strike_direction := Vector2.DOWN
 var _strike_length := 0.0
@@ -74,6 +82,17 @@ func _ready() -> void:
 	_body_shape = CollisionShape2D.new()
 	_body_shape.shape = CircleShape2D.new()
 	add_child(_body_shape)
+	if not side_view:
+		# The movement circle is at the feet. Give the blade a taller target
+		# without changing how enemies navigate or collide with one another.
+		var hurtbox := Area2D.new()
+		hurtbox.collision_layer = 32
+		hurtbox.collision_mask = 0
+		hurtbox.monitoring = false
+		add_child(hurtbox)
+		_blade_shape = CollisionShape2D.new()
+		_blade_shape.shape = CapsuleShape2D.new()
+		hurtbox.add_child(_blade_shape)
 	_sprite = Sprite2D.new()
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.z_index = 1
@@ -87,6 +106,7 @@ func _physics_process(delta: float) -> void:
 	_impact = maxf(0.0, _impact - delta)
 	_recovery = maxf(0.0, _recovery - delta)
 	_flash_time = maxf(0.0, _flash_time - delta)
+	_immune_time = maxf(0.0, _immune_time - delta)
 	_stun_time = maxf(0.0, _stun_time - delta)
 	_shield_time = maxf(0.0, _shield_time - delta)
 	_haste_time = maxf(0.0, _haste_time - delta)
@@ -98,8 +118,12 @@ func _physics_process(delta: float) -> void:
 	_bob_phase += delta * (9.0 if velocity.length() > 10.0 else 3.0)
 	var bob := sin(_bob_phase) * (4.0 if kind == Kind.SOVEREIGN else 1.6)
 	_sprite.position.y = -float(_stats.height) * 0.22 + bob
-	_sprite.modulate = Color(2.0, 0.72, 0.52) if _flash_time > 0.0 else Color.WHITE
+	_update_hit_tint()
 	queue_redraw()
+
+	if _knockback_time > 0.0:
+		_advance_knockback(delta)
+		return
 
 	if _stun_time > 0.0 or not _player.is_physics_processing() or int(_player.get("current_hp")) <= 0:
 		velocity = Vector2.ZERO
@@ -154,10 +178,49 @@ func _draw() -> void:
 	draw_rect(Rect2(bar_position, Vector2(bar_width * get_health_ratio(), 5.0)), Color("#d2a659"))
 
 
-## Entry point used by the existing swords, projectile and elemental skills.
+## Side-view combos keep their original timing. In top-down rooms the enemy
+## owns the damage window, so changing weapons or casting cannot bypass it.
+func is_damage_immune() -> bool:
+	return not side_view and not is_zero_approx(_immune_time)
+
+
+func _update_hit_tint() -> void:
+	var tint := Color(2.0, 0.72, 0.52) if _flash_time > 0.0 else Color.WHITE
+	if is_damage_immune():
+		tint.a = 0.48 + 0.16 * cos(TAU * 3.0 * _immune_time / DAMAGE_IMMUNITY)
+	_sprite.modulate = tint
+
+
+func take_blade_hit(amount: int, direction: Vector2) -> bool:
+	if not _apply_damage(amount):
+		return false
+	if not side_view and is_alive() and not direction.is_zero_approx():
+		velocity = Vector2.ZERO
+		_knockback = direction.normalized() * (GUARD_KNOCKBACK if kind == Kind.GUARD else BOSS_KNOCKBACK)
+		_knockback_time = KNOCKBACK_DURATION
+	return true
+
+
+func _advance_knockback(delta: float) -> void:
+	# Integrate a quadratic ease-out for a consistent travel distance at any tick rate.
+	var before := _knockback_time / KNOCKBACK_DURATION
+	_knockback_time = maxf(0.0, _knockback_time - delta)
+	var after := _knockback_time / KNOCKBACK_DURATION
+	var collision := move_and_collide(_knockback * (before * before - after * after))
+	if collision or is_zero_approx(_knockback_time):
+		_knockback_time = 0.0
+	var recoil := sin(PI * _knockback_time / KNOCKBACK_DURATION)
+	_sprite.rotation = _knockback.x * 0.0035 * recoil
+	_sprite.position.y -= 4.0 * recoil
+
+
 func take_damage(amount: int) -> void:
-	if amount <= 0 or not is_alive():
-		return
+	_apply_damage(amount)
+
+
+func _apply_damage(amount: int) -> bool:
+	if amount <= 0 or not is_alive() or is_damage_immune():
+		return false
 	if _windup > 0.0 and _mob_cast.get("pattern", -1) == MOBS.Pattern.COUNTER:
 		_counter_armed = true
 		amount = maxi(1, ceili(amount * 0.45))
@@ -165,8 +228,11 @@ func take_damage(amount: int) -> void:
 		amount = maxi(1, ceili(amount * 0.5))
 	hp = maxi(0, hp - amount)
 	_flash_time = 0.12
+	if not side_view:
+		_immune_time = DAMAGE_IMMUNITY
+		_update_hit_tint()
 	if hp > 0:
-		return
+		return true
 	if kind == Kind.MENDICANT:
 		# Keep the same enemy in the room so phase one cannot trigger victory.
 		_apply_kind(Kind.SOVEREIGN)
@@ -175,6 +241,7 @@ func take_damage(amount: int) -> void:
 		phase_changed.emit()
 	else:
 		queue_free()
+	return true
 
 
 ## Used by room progression and the player's targeting code.
@@ -221,6 +288,11 @@ func _apply_kind(new_kind: Kind) -> void:
 	_impact = 0.0
 	_stun_time = 0.0
 	_body_shape.shape.set_deferred("radius", float(_stats.radius))
+	if _blade_shape:
+		var height := float(_stats.height)
+		_blade_shape.position.y = -height * 0.22
+		_blade_shape.shape.set_deferred("height", height * 0.92)
+		_blade_shape.shape.set_deferred("radius", float(_stats.radius))
 	_sprite.texture = _direction_sheet(theme_index, kind, mob_variant)
 	_sprite.hframes = 5
 	_sprite.vframes = 8
@@ -236,6 +308,8 @@ func _begin_attack(to_player: Vector2) -> void:
 	if kind == Kind.GUARD:
 		_begin_mob_attack()
 		return
+	# Keep a telegraphed strike in the same world position if the caster is pushed.
+	_cast_origin = global_position
 	_windup = float(_stats.windup)
 	_strike_length = float(_stats.range) + PLAYER_HIT_MARGIN
 	_strike_radius = 0.0
@@ -263,7 +337,7 @@ func _resolve_attack() -> void:
 	if kind == Kind.GUARD:
 		_resolve_mob_attack()
 		return
-	var offset := _player.global_position - global_position
+	var offset := _player.global_position - _cast_origin
 	var hit: bool
 	if _strike_radius > 0.0:
 		hit = offset.length() <= _strike_radius + PLAYER_HIT_MARGIN
@@ -287,9 +361,9 @@ func _draw_attack() -> void:
 	var progress := 1.0 - clampf(_windup / float(_stats.windup), 0.0, 1.0)
 	var tint := Color("#ffc96f") if kind == Kind.SOVEREIGN else Color("#fb8e79")
 	if _strike_radius > 0.0:
-		VFX.burst(self, Vector2.ZERO, _strike_radius, tint, progress, impact, false)
+		VFX.burst(self, to_local(_cast_origin), _strike_radius, tint, progress, impact, false)
 	else:
-		VFX.lane(self, Vector2.ZERO, _strike_direction, _strike_length, _strike_width, tint, progress, impact)
+		VFX.lane(self, to_local(_cast_origin), _strike_direction, _strike_length, _strike_width, tint, progress, impact)
 	if _windup > 0.0:
 		var title := "Đòn quét" if kind == Kind.ELITE else ("Sóng xung kích" if _strike_radius > 0.0 else "Đòn thẳng")
 		_draw_windup_title(title, tint)
@@ -340,8 +414,8 @@ func _resolve_mob_attack() -> void:
 		MOBS.Pattern.RING, MOBS.Pattern.MARK:
 			_hit_circle(_mob_cast, _cast_point)
 		MOBS.Pattern.RUSH:
-			move_and_collide(_strike_direction * reach)
-			_hit_line(_cast_origin.distance_to(global_position))
+			move_and_collide(_cast_origin + _strike_direction * reach - global_position)
+			_hit_line(clampf((global_position - _cast_origin).dot(_strike_direction), 0.0, reach))
 		MOBS.Pattern.POOL:
 			_pool_center = _cast_point
 			_pool_skill = _mob_cast
@@ -420,7 +494,9 @@ func _draw_mob_attack() -> void:
 				float(_mob_cast.width), tint, progress, impact)
 		MOBS.Pattern.RETREAT, MOBS.Pattern.BLINK:
 			VFX.travel(self, to_local(_cast_origin), to_local(_cast_point), tint, progress, impact)
-		MOBS.Pattern.SHIELD, MOBS.Pattern.HASTE:
+		MOBS.Pattern.SHIELD:
+			VFX.aura(self, Vector2.ZERO, reach, tint, progress)
+		MOBS.Pattern.HASTE:
 			VFX.aura(self, to_local(_cast_point), reach, tint, progress)
 		_:
 			var hits_target := pattern in [MOBS.Pattern.POOL, MOBS.Pattern.MARK]

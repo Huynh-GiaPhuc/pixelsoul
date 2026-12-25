@@ -132,7 +132,7 @@ func _enter_room(index: int) -> void:
 	_controls.text = (
 		"A/D  Đi ngang    •    W  Nhảy    •    Nhấn chuột trái  Liên kích    •    Shift  Lướt    •    R  Chơi lại"
 		if side_view else
-		"WASD  Di chuyển    •    Giữ chuột trái và kéo  Vung kiếm    •    Shift  Lướt/Chạy    •    R  Chơi lại"
+		"WASD  Di chuyển    •    Rê chuột  Kiếm tự đánh khi chạm    •    Shift  Lướt/Chạy    •    R  Chơi lại"
 	)
 	_door_label.position = Vector2(803, 585) if side_view else Vector2(425, 151)
 	_door_label.visible = index < 2
