@@ -29,6 +29,10 @@ var _kick := Vector2.ZERO
 var _twist := 0.0
 var _swing_travel := 0.0
 var _blocked_by: Node2D
+# Arrows resolve after melee. Keep the actual edge poses, including early stops.
+var _parry_poses: Array[Transform2D] = []
+var _parry_steps := 0
+var _parry_frame := -1
 
 
 func _ready() -> void:
@@ -45,6 +49,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _equip(blade: Blade) -> void:
+	_parry_poses.clear()
 	var first := active_sword == null
 	active_sword = blade
 	for item in [sword_1, sword_2]:
@@ -63,6 +68,7 @@ func _equip(blade: Blade) -> void:
 
 
 func reset_motion() -> void:
+	_parry_poses.clear()
 	_recoil_left = 0.0
 	_swing_travel = 0.0
 	_blocked_by = null
@@ -76,6 +82,7 @@ func _physics_process(delta: float) -> void:
 
 
 func advance_blade(cursor: Vector2, delta: float) -> void:
+	_parry_poses.clear()
 	if not is_visible_in_tree():
 		return
 	var wielder := get_parent()
@@ -129,6 +136,10 @@ func _sweep(next: Transform2D, delta: float) -> void:
 		and tip_motion.length() >= CRIT_SPEED * delta)
 	if not fast_arc:
 		_swing_travel = 0.0
+	var parrying := fast_arc and get_tree().has_group("hostile_shot")
+	if parrying:
+		_parry_steps = steps
+		_parry_frame = Engine.get_physics_frames()
 
 	# Include the starting pose: an enemy can walk into a stationary blade.
 	var correction := Vector2.ZERO
@@ -138,6 +149,8 @@ func _sweep(next: Transform2D, delta: float) -> void:
 		_pose = start.interpolate_with(next, float(i) / steps)
 		_pose.origin += correction
 		_query.transform = _pose * active_sword.edge.transform
+		if parrying:
+			_parry_poses.append(_query.transform.affine_inverse())
 		var hit := space.get_rest_info(_query)
 		if hit.is_empty():
 			if fast_arc and _swing_travel < CRIT_TRAVEL:
@@ -161,6 +174,25 @@ func _sweep(next: Transform2D, delta: float) -> void:
 		touching = enemy
 	# Pressing against one target must not auto-hit when its immunity expires.
 	_blocked_by = touching
+
+
+## Returns the time of blade contact within this tick, or -1 for a miss.
+func parry_arrow(origin: Vector2, motion: Vector2, blocked_at: float) -> float:
+	if _parry_poses.is_empty() or _parry_frame != Engine.get_physics_frames() or not is_visible_in_tree():
+		return -1.0
+	var edge := active_sword.edge.shape.get_rect().grow(4.0 / global_scale.x)
+	# Sample the arrow and sword at the same time, even for very fast shots.
+	var samples := maxi(_parry_steps, ceili(motion.length() / SWEEP_STEP))
+	for i in range(samples + 1):
+		var t := float(i) / samples
+		var pose := roundi(t * _parry_steps)
+		if t >= blocked_at or pose >= _parry_poses.size():
+			break
+		var head := origin + motion * t
+		if edge.has_point(_parry_poses[pose] * head):
+			_effects.impact(head, -motion.normalized(), false)
+			return t
+	return -1.0
 
 
 func _separate(point: Vector2, normal: Vector2) -> Vector2:

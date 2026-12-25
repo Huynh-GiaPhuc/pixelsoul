@@ -1,6 +1,7 @@
 extends Node2D
 
 const ENEMY = preload("res://scripts/pride_enemy.gd")
+const ARENA = preload("res://scripts/arena_encounter.gd")
 const ROOM_ART := "res://asset/environment/campaign_rooms.png"
 const ART_CELL := Vector2(500, 400)
 const ROOM_NAMES := ["Tiền sảnh", "Phòng xét xử", "Đấu trường gương"]
@@ -56,14 +57,18 @@ func _ready() -> void:
 	_enter_room(0)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _won:
 		return
 	if is_instance_valid(_boss):
 		_boss_health.value = _boss.get_health_ratio()
-	for enemy in _room.get_children():
-		if enemy.is_alive():
+	if _room_index == 0:
+		if not _door_open and not _room.is_clear(delta):
 			return
+	else:
+		for enemy in _room.get_children():
+			if enemy.is_alive():
+				return
 
 	var final_room := _room_index == 2
 	if final_room and _act_index == ACTS.size() - 1:
@@ -117,7 +122,7 @@ func _enter_room(index: int) -> void:
 		_room.queue_free()
 	_room_index = index
 	_door_open = false
-	_room = Node2D.new()
+	_room = ARENA.new() if index == 0 else Node2D.new()
 	_room.name = "Encounter%d" % (index + 1)
 	add_child(_room)
 	var side_view := index == 1
@@ -148,10 +153,8 @@ func _enter_room(index: int) -> void:
 
 	match index:
 		0:
-			_objective.text = "Dọn đội hình quái ở tiền sảnh"
-			_spawn(ENEMY.Kind.GUARD, Vector2(342.0, 248.0), 0)
-			_spawn(ENEMY.Kind.GUARD, Vector2(500.0, 239.0), 1)
-			_spawn(ENEMY.Kind.GUARD, Vector2(658.0, 248.0), 2)
+			_room.objective_changed.connect(_objective.set_text)
+			_room.start(_act_index, _player)
 		1:
 			_objective.text = "Đánh bại %s" % ACTS[_act_index][3]
 			_spawn(ENEMY.Kind.ELITE, Vector2(604.0, SIDE_ENTRY.y))

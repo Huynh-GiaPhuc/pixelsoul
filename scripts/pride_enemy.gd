@@ -100,9 +100,7 @@ func _ready() -> void:
 	_apply_kind(kind)
 
 
-func _physics_process(delta: float) -> void:
-	if not is_alive() or not is_instance_valid(_player):
-		return
+func _tick_status(delta: float) -> void:
 	_impact = maxf(0.0, _impact - delta)
 	_recovery = maxf(0.0, _recovery - delta)
 	_flash_time = maxf(0.0, _flash_time - delta)
@@ -121,6 +119,11 @@ func _physics_process(delta: float) -> void:
 	_update_hit_tint()
 	queue_redraw()
 
+
+func _physics_process(delta: float) -> void:
+	if not is_alive() or not is_instance_valid(_player):
+		return
+	_tick_status(delta)
 	if _knockback_time > 0.0:
 		_advance_knockback(delta)
 		return
@@ -172,8 +175,16 @@ func _draw() -> void:
 	if _haste_time > 0.0:
 		draw_line(Vector2(-radius, 10), Vector2(radius, 10), Color("#e4c276"), 2.0)
 
-	var bar_width := radius * 1.6
-	var bar_position := Vector2(-bar_width / 2.0, -float(_stats.height) * 0.67)
+	_draw_health_bar()
+
+
+func _bar_top() -> float:
+	return -float(_stats.height) * 0.67
+
+
+func _draw_health_bar() -> void:
+	var bar_width := float(_stats.radius) * 1.6
+	var bar_position := Vector2(-bar_width / 2.0, _bar_top())
 	draw_rect(Rect2(bar_position, Vector2(bar_width, 5.0)), Color(0.12, 0.07, 0.09))
 	draw_rect(Rect2(bar_position, Vector2(bar_width * get_health_ratio(), 5.0)), Color("#d2a659"))
 
@@ -283,6 +294,10 @@ func _apply_kind(new_kind: Kind) -> void:
 	_max_hp = int(_stats.hp) + theme_index * (2 if kind == Kind.GUARD else 6)
 	if kind == Kind.GUARD:
 		_max_hp = roundi(float(_max_hp) * MOB_HEALTH_MULTIPLIER)
+	_configure_body(_direction_sheet(theme_index, kind, mob_variant), float(PIXEL_CELL.y - 6))
+
+
+func _configure_body(sheet: Texture2D, art_height: float) -> void:
 	hp = _max_hp
 	_windup = 0.0
 	_impact = 0.0
@@ -293,12 +308,12 @@ func _apply_kind(new_kind: Kind) -> void:
 		_blade_shape.position.y = -height * 0.22
 		_blade_shape.shape.set_deferred("height", height * 0.92)
 		_blade_shape.shape.set_deferred("radius", float(_stats.radius))
-	_sprite.texture = _direction_sheet(theme_index, kind, mob_variant)
+	_sprite.texture = sheet
 	_sprite.hframes = 5
 	_sprite.vframes = 8
 	_sprite.frame_coords = Vector2i(0, _facing)
 	var height := float(_stats.height)
-	_sprite.scale = Vector2.ONE * height / float(PIXEL_CELL.y - 6)
+	_sprite.scale = Vector2.ONE * height / art_height
 	_sprite.position.y = -height * 0.22
 
 
@@ -508,7 +523,7 @@ func _draw_mob_attack() -> void:
 func _draw_windup_title(title: String, tint: Color) -> void:
 	var font := ThemeDB.fallback_font
 	var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	var text_at := Vector2(-width * 0.5, -float(_stats.height) * 0.67 - 9.0)
+	var text_at := Vector2(-width * 0.5, _bar_top() - 9.0)
 	draw_string_outline(font, text_at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, INK)
 	draw_string(font, text_at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, tint.lightened(0.18))
 
